@@ -216,7 +216,7 @@ def discover_special_steps(cursor):
     """
     cursor.execute("""
         SELECT DISTINCT id_step, step_name
-        FROM create_step_table
+        FROM slurm_create_archive.create_step_table
         WHERE id_step < 0
         ORDER BY id_step
     """)
@@ -321,9 +321,9 @@ def fetch_job_data(cursor, since_ts, until_ts, special_steps):
                      WHEN s.id_step = {interactive_id} THEN s.task_cnt
                      ELSE NULL END) AS n_tasks,
             j.submit_line
-        FROM create_job_table j
+        FROM slurm_create_archive.create_job_table j
         JOIN create_assoc_table a ON j.id_assoc = a.id_assoc
-        LEFT JOIN create_step_table s ON j.job_db_inx = s.job_db_inx
+        LEFT JOIN slurm_create_archive.create_step_table s ON j.job_db_inx = s.job_db_inx
         WHERE j.time_submit >= %s
           AND j.time_submit < %s
         GROUP BY j.job_db_inx
